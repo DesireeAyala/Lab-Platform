@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Digital Platform — Metal & Plastics Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F4F5F7;color:#1a1a2e;min-height:100vh}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#002b7f 0%,#003DA5 60%,#0a5fd1 100%)}
+.login-card{background:#fff;border-radius:16px;padding:48px 40px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.18)}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.login-logo-badge{width:44px;height:44px;background:#003DA5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:500}
+.login-logo-text{font-size:15px;font-weight:500;color:#1a1a2e;line-height:1.3}
+.login-logo-sub{font-size:12px;color:#6b7280}
+.login-title{font-size:22px;font-weight:500;color:#1a1a2e;margin-bottom:6px}
+.login-sub{font-size:14px;color:#6b7280;margin-bottom:28px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:500;color:#374151;margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.form-input{width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;color:#1a1a2e;background:#fff;transition:border-color .15s}
+.form-input:focus{outline:none;border-color:#003DA5;box-shadow:0 0 0 3px rgba(0,61,165,0.1)}
+.login-btn{width:100%;padding:11px;background:#003DA5;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;transition:background .15s}
+.login-btn:hover{background:#002b7f}
+.login-error{font-size:12px;color:#dc2626;margin-top:8px;display:none}
+.login-hint{font-size:11px;color:#9ca3af;margin-top:16px;text-align:center}
+
+/* APP SHELL */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:#003DA5;padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo-area{display:flex;align-items:center;gap:10px}
+.logo-badge{width:30px;height:30px;background:rgba(255,255,255,0.15);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:500}
+.logo-text{color:#fff;font-size:13px;font-weight:500}
+.logo-sub{color:rgba(255,255,255,.55);font-size:11px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.user-chip{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.9);font-size:12px;cursor:pointer}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:500}
+.logout-btn{font-size:11px;color:rgba(255,255,255,.6);background:none;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.logout-btn:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+
+.nav{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 24px;display:flex;gap:0;overflow-x:auto;position:sticky;top:54px;z-index:99}
+.nav-item{padding:13px 16px;font-size:12px;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:color .15s}
+.nav-item:hover{color:#003DA5}
+.nav-item.active{color:#003DA5;border-bottom-color:#003DA5;font-weight:500}
+.nav-icon{font-size:15px}
+
+.layout{display:flex;min-height:calc(100vh - 95px)}
+.sidebar{width:210px;background:#fff;border-right:1px solid #e5e7eb;padding:16px 0;flex-shrink:0;position:sticky;top:95px;height:calc(100vh - 95px);overflow-y:auto}
+.sb-label{font-size:10px;color:#9ca3af;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:0 14px;margin:16px 0 6px}
+.sb-label:first-child{margin-top:0}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:12px;color:#6b7280;cursor:pointer;transition:all .12s}
+.sb-item:hover{background:#f3f4f6;color:#1a1a2e}
+.sb-item.active{background:#EBF1FF;color:#003DA5;font-weight:500}
+.sb-item-icon{font-size:15px;width:16px;text-align:center;flex-shrink:0}
+.sb-badge{margin-left:auto;background:#003DA5;color:#fff;font-size:9px;padding:1px 5px;border-radius:20px}
+.sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-green{background:#16a34a}
+.dot-amber{background:#d97706}
+.dot-red{background:#dc2626}
+
+.main{flex:1;padding:24px;background:#F4F5F7;overflow-y:auto}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:20px}
+.page-title{font-size:18px;font-weight:500;color:#003DA5;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.page-title-icon{font-size:20px}
+.page-sub{font-size:13px;color:#6b7280}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px}
+.card-title{font-size:12px;font-weight:500;color:#003DA5;display:flex;align-items:center;gap:6px;margin-bottom:14px}
+.card-title-icon{font-size:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-header .card-title{margin-bottom:0}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.metric{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px}
+.metric-label{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.metric-val{font-size:24px;font-weight:500}
+.metric-val.blue{color:#003DA5}
+.metric-val.red{color:#dc2626}
+.metric-val.amber{color:#d97706}
+.metric-sub{font-size:10px;color:#9ca3af;margin-top:2px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ROWS */
+.row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f3f4f6}
+.row:last-child{border-bottom:none;padding-bottom:0}
+.row-info{flex:1;min-width:0}
+.row-machine{font-size:10px;color:#9ca3af;margin-bottom:2px}
+.row-desc{font-size:13px;color:#1a1a2e;margin-bottom:2px}
+.row-status{font-size:11px}
+.s-open{color:#dc2626}
+.s-prog{color:#d97706}
+.s-done{color:#16a34a}
+.row-date{font-size:11px;color:#9ca3af;white-space:nowrap;margin-left:auto;flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.badge-done{background:#dcfce7;color:#15803d}
+.badge-open{background:#fef3c7;color:#92400e}
+.badge-high{background:#fee2e2;color:#991b1b}
+.badge-med{background:#fef3c7;color:#92400e}
+.badge-low{background:#dcfce7;color:#15803d}
+.machine-tag{background:#EBF1FF;color:#003DA5;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+
+/* MINI AVATAR */
+.mini-av{width:28px;height:28px;border-radius:50%;background:#EBF1FF;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#003DA5;flex-shrink:0}
+
+/* BUTTONS */
+.btn-sm{font-size:11px;padding:5px 10px;border:1px solid #d1d5db;border-radius:7px;background:#fff;color:#6b7280;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-sm:hover{border-color:#003DA5;color:#003DA5}
+.btn-primary{font-size:13px;padding:9px 18px;border:none;border-radius:8px;background:#003DA5;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{background:#002b7f}
+.btn-danger{font-size:13px;padding:9px 18px;border:none;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+
+/* MACHINE GALLERY */
+.machine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.machine-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.machine-card:hover{border-color:#003DA5}
+.machine-card.selected{border-color:#003DA5;border-width:2px}
+.machine-img{width:100%;height:140px;object-fit:cover}
+.machine-info{padding:10px 12px}
+.machine-name{font-size:12px;font-weight:500;color:#1a1a2e;margin-bottom:2px}
+.machine-model{font-size:11px;color:#6b7280}
+.machine-status{display:flex;align-items:center;gap:5px;font-size:11px;margin-top:5px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #e5e7eb}
+table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+thead tr{border-bottom:1px solid #e5e7eb}
+th{text-align:left;font-size:10px;font-weight:500;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;padding:10px 14px;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #f3f4f6;color:#1a1a2e;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+
+/* GUIDES */
+.guides-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.guide-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;cursor:pointer;transition:all .15s}
+.guide-card:hover{border-color:#003DA5;transform:translateY(-1px)}
+.guide-icon{width:38px;height:38px;background:#EBF1FF;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:20px}
+.guide-title{font-size:13px;font-weight:500;color:#1a1a2e;margin-bottom:3px}
+.guide-sub{font-size:11px;color:#6b7280}
+
+/* CHECKLIST */
+.checklist-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f3f4f6;font-size:13px;cursor:pointer;user-select:none}
+.checklist-item:last-child{border-bottom:none}
+.check-box{width:20px;height:20px;border-radius:5px;border:2px solid #d1d5db;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.check-box.checked{background:#003DA5;border-color:#003DA5}
+.check-box.checked::after{content:'✓';color:#fff;font-size:11px;font-weight:500}
+.checklist-item.checked-item span{text-decoration:line-through;color:#9ca3af}
+
+/* FORUM */
+.forum-item{padding:12px 0;border-bottom:1px solid #f3f4f6}
+.forum-item:last-child{border-bottom:none}
+.forum-q{font-size:13px;color:#1a1a2e;margin-bottom:5px;font-weight:500}
+.forum-meta{font-size:11px;color:#9ca3af;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.forum-answer{background:#f8fafc;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12px;color:#374151;border-left:3px solid #003DA5}
+.forum-answer-author{font-size:10px;color:#003DA5;font-weight:500;margin-bottom:3px}
+.post-area{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px}
+.post-input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a2e;resize:vertical;min-height:80px}
+.post-input:focus{outline:none;border-color:#003DA5}
+.post-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.post-row input{flex:1;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:'DM Sans',sans-serif}
+.post-row input:focus{outline:none;border-color:#003DA5}
+
+/* CERT */
+.cert-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+.cert-ok{background:#dcfce7;color:#15803d}
+.cert-pend{background:#f3f4f6;color:#9ca3af}
+
+/* SESSION MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:200;display:none}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:32px;width:100%;max-width:420px}
+.modal-title{font-size:17px;font-weight:500;color:#1a1a2e;margin-bottom:4px}
+.modal-sub{font-size:13px;color:#6b7280;margin-bottom:24px}
+.modal-select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a2e;margin-bottom:12px}
+.modal-select:focus{outline:none;border-color:#003DA5}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-badge">Tec</div>
+      <div>
+        <div class="login-logo-text">Lab Digital Platform</div>
+        <div class="login-logo-sub">Metal &amp; Plastics Workshop</div>
+      </div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in with your Tec credentials to continue</div>
+    <div class="form-group">
+      <label class="form-label">Student ID</label>
+      <input class="form-input" id="matricula-input" type="text" placeholder="A0xxxxxxx" maxlength="9">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="password-input" type="password" placeholder="••••••••">
+    </div>
+    <div class="login-error" id="login-error">Incorrect ID or password. Try again.</div>
+    <button class="login-btn" onclick="doLogin()">Sign in</button>
+    <div class="login-hint">Demo: A01645906 / torno2026</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="logo-area">
+      <div class="logo-badge">Tec</div>
+      <div>
+        <div class="logo-text">Lab Digital Platform</div>
+        <div class="logo-sub">Metal &amp; Plastics Workshop</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="top-avatar">AB</div>
+        <span id="top-name">A. Barbeyto</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="nav" id="mainNav">
+    <div class="nav-item active" data-page="overview">📊 Overview</div>
+    <div class="nav-item" data-page="faults">⚠️ Fault log</div>
+    <div class="nav-item" data-page="usage">👥 Usage registry</div>
+    <div class="nav-item" data-page="guides">📖 Operation guides</div>
+    <div class="nav-item" data-page="forum">💬 Forum</div>
+    <div class="nav-item" data-page="certs">🏅 Certifications</div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sb-label">Machines</div>
+      <div class="sb-item active" onclick="selectMachine(this,'Nardini Mascote MS-205')">
+        <span class="sb-dot dot-green"></span>Lathe 04 — Nardini
+      </div>
+      <div class="sb-item" onclick="selectMachine(this,'Optimum D 280')">
+        <span class="sb-dot dot-green"></span>Lathe 01 — Optimum
+      </div>
+      <div class="sb-item" onclick="selectMachine(this,'Titanium TY-1440')">
+        <span class="sb-dot dot-amber"></span>Lathe 02 — Titanium
+      </div>
+      <div class="sb-item" onclick="selectMachine(this,'Pinacho')">
+        <span class="sb-dot dot-green"></span>Lathe 03 — Pinacho
+      </div>
+      <div class="sb-item" onclick="selectMachine(this,'DMTG DL1660')">
+        <span class="sb-dot dot-red"></span>Lathe 05 — DMTG
+      </div>
+      <div class="sb-label">Quick actions</div>
+      <div class="sb-item" onclick="openSessionModal()">
+        <span class="sb-item-icon">▶</span>Start session<span class="sb-badge">!</span>
+      </div>
+      <div class="sb-item" onclick="switchPage('faults')">
+        <span class="sb-item-icon">+</span>Log a fault
+      </div>
+      <div class="sb-item" onclick="switchPage('forum')">
+        <span class="sb-item-icon">?</span>Ask a question
+      </div>
+      <div class="sb-label">Admin</div>
+      <div class="sb-item"><span class="sb-item-icon">📈</span>Reports</div>
+      <div class="sb-item"><span class="sb-item-icon">⚙</span>Settings</div>
+    </div>
+
+    <div class="main">
+
+      <!-- OVERVIEW -->
+      <div class="page active" id="page-overview">
+        <div class="page-header">
+          <div class="page-title">📊 Overview — <span id="overview-machine-name">Lathe 04 — Nardini Mascote</span></div>
+          <div class="page-sub">Last session: today, 10:42 am · Status: operational</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric"><div class="metric-label">Sessions this semester</div><div class="metric-val blue">47</div><div class="metric-sub">across all lathes</div></div>
+          <div class="metric"><div class="metric-label">Open faults</div><div class="metric-val red">2</div><div class="metric-sub">Lathe 02 · Lathe 05</div></div>
+          <div class="metric"><div class="metric-label">Certified operators</div><div class="metric-val blue">18</div><div class="metric-sub">of 24 enrolled</div></div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <div class="card-title">⚠️ Recent faults</div>
+                <button class="btn-sm" onclick="switchPage('faults')">View all</button>
+              </div>
+              <div class="row"><div class="sb-dot dot-red" style="margin-top:5px;flex-shrink:0"></div><div class="row-info"><div class="row-machine">Lathe 05 · Apron</div><div class="row-desc">Auto-feed not disengaging at stop</div><div class="row-status s-open">Open — pending technician</div></div><div class="row-date">Jun 2</div></div>
+              <div class="row"><div class="sb-dot dot-amber" style="margin-top:5px;flex-shrink:0"></div><div class="row-info"><div class="row-machine">Lathe 02 · Drive belt</div><div class="row-desc">Excessive vibration at mid speed</div><div class="row-status s-prog">In progress</div></div><div class="row-date">May 29</div></div>
+              <div class="row"><div class="sb-dot dot-green" style="margin-top:5px;flex-shrink:0"></div><div class="row-info"><div class="row-machine">Lathe 04 · Headstock</div><div class="row-desc">Oil level below minimum mark</div><div class="row-status s-done">Resolved — refilled</div></div><div class="row-date">May 21</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">💬 Forum — recent</div>
+                <button class="btn-sm" onclick="switchPage('forum')">Open forum</button>
+              </div>
+              <div class="forum-item"><div class="forum-q">How do I set the correct RPM for a 40mm aluminum piece?</div><div class="forum-meta"><span>A. García · 2h ago</span><span class="badge badge-done">Answered</span></div></div>
+              <div class="forum-item"><div class="forum-q">Lathe 04 chuck feels loose after long use?</div><div class="forum-meta"><span>R. Morales · 5h ago</span><span class="badge badge-open">Open</span></div></div>
+              <div class="forum-item" style="border-bottom:none;padding-bottom:0"><div class="forum-q">Threading lever won't engage at position C</div><div class="forum-meta"><span>E. Chevet · yesterday</span><span class="badge badge-done">Answered</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header">
+                <div class="card-title">👥 Today's sessions</div>
+                <button class="btn-sm" onclick="switchPage('usage')">Full registry</button>
+              </div>
+              <div class="row"><div class="mini-av">MG</div><div class="row-info"><div style="font-size:13px;color:#1a1a2e">M. García</div><div style="font-size:11px;color:#6b7280"><span class="machine-tag">Lathe 04</span> · 8:00–9:30 am</div></div><div class="row-date">1h 30m</div></div>
+              <div class="row"><div class="mini-av">VR</div><div class="row-info"><div style="font-size:13px;color:#1a1a2e">V. Ramírez</div><div style="font-size:11px;color:#6b7280"><span class="machine-tag">Lathe 01</span> · 9:30–11:00 am</div></div><div class="row-date">1h 30m</div></div>
+              <div class="row"><div class="mini-av">AB</div><div class="row-info"><div style="font-size:13px;color:#1a1a2e">A. Barbeyto</div><div style="font-size:11px;color:#6b7280"><span class="machine-tag">Lathe 04</span> · 11:00–12:30 pm</div></div><div class="row-date">1h 30m</div></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🏅 Certification status</div>
+                <button class="btn-sm" onclick="switchPage('certs')">View all</button>
+              </div>
+              <div class="row"><div class="cert-icon cert-ok">✓</div><div><div style="font-size:13px;color:#1a1a2e">A. Barbeyto</div><div style="font-size:11px;color:#6b7280">A01645906 · Certified May 12</div></div></div>
+              <div class="row"><div class="cert-icon cert-ok">✓</div><div><div style="font-size:13px;color:#1a1a2e">V. Ortiz</div><div style="font-size:11px;color:#6b7280">A01639858 · Certified May 12</div></div></div>
+              <div class="row"><div class="cert-icon cert-pend">○</div><div><div style="font-size:13px;color:#1a1a2e">S. Gallegos</div><div style="font-size:11px;color:#6b7280">A01642646 · Pending</div></div></div>
+              <div class="row"><div class="cert-icon cert-ok">✓</div><div><div style="font-size:13px;color:#1a1a2e">E. Chevet</div><div style="font-size:11px;color:#6b7280">A01831959 · Certified May 14</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAULT LOG -->
+      <div class="page" id="page-faults">
+        <div class="page-header">
+          <div class="page-title">⚠️ Fault log</div>
+          <div class="page-sub">All recorded faults — historical record per machine</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div id="faults-list">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Machine</th><th>Component</th><th>Description</th><th>Severity</th><th>Status</th><th>Resolved by</th></tr></thead>
+                <tbody id="fault-tbody">
+                  <tr><td>Jun 2</td><td><span class="machine-tag">Lathe 05</span></td><td>Apron</td><td>Auto-feed not disengaging at stop</td><td><span class="badge badge-high">High</span></td><td><span class="s-open">Open</span></td><td>—</td></tr>
+                  <tr><td>May 29</td><td><span class="machine-tag">Lathe 02</span></td><td>Drive belt</td><td>Excessive vibration at mid speed</td><td><span class="badge badge-med">Medium</span></td><td><span class="s-prog">In progress</span></td><td>External tech</td></tr>
+                  <tr><td>May 21</td><td><span class="machine-tag">Lathe 04</span></td><td>Headstock</td><td>Oil level below minimum mark</td><td><span class="badge badge-low">Low</span></td><td><span class="s-done">Resolved</span></td><td>Lab technician</td></tr>
+                  <tr><td>May 15</td><td><span class="machine-tag">Lathe 04</span></td><td>Electrical panel</td><td>Loose contact screw — intermittent fault</td><td><span class="badge badge-med">Medium</span></td><td><span class="s-done">Resolved</span></td><td>External tech</td></tr>
+                  <tr><td>May 8</td><td><span class="machine-tag">Lathe 01</span></td><td>Chuck</td><td>Jaw misalignment reported by student</td><td><span class="badge badge-low">Low</span></td><td><span class="s-done">Resolved</span></td><td>Lab technician</td></tr>
+                  <tr><td>Apr 30</td><td><span class="machine-tag">Lathe 02</span></td><td>Leadscrew</td><td>Axial play exceeding 0.01mm tolerance</td><td><span class="badge badge-high">High</span></td><td><span class="s-done">Resolved</span></td><td>External tech</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">+ Log a new fault</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div><label style="font-size:11px;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em">Machine</label>
+            <select class="modal-select" id="fault-machine" style="margin:0"><option>Lathe 04 — Nardini</option><option>Lathe 01 — Optimum</option><option>Lathe 02 — Titanium</option><option>Lathe 03 — Pinacho</option><option>Lathe 05 — DMTG</option></select></div>
+            <div><label style="font-size:11px;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em">Component</label>
+            <select class="modal-select" id="fault-component" style="margin:0"><option>Headstock</option><option>Chuck</option><option>Apron</option><option>Gear box</option><option>Drive belt</option><option>Leadscrew</option><option>Electrical panel</option><option>Tailstock</option><option>Bed guides</option></select></div>
+          </div>
+          <textarea class="post-input" id="fault-desc" placeholder="Describe what happened, when, and any sounds or symptoms you noticed..." style="margin-bottom:12px"></textarea>
+          <button class="btn-primary" onclick="submitFault()">Submit fault report</button>
+        </div>
+      </div>
+
+      <!-- USAGE REGISTRY -->
+      <div class="page" id="page-usage">
+        <div class="page-header">
+          <div class="page-title">👥 Usage registry</div>
+          <div class="page-sub">Session log by student and machine — Jan–Jun 2026</div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px">
+          <table id="usage-table">
+            <thead><tr><th>Date</th><th>Student</th><th>ID</th><th>Machine</th><th>Start</th><th>End</th><th>Duration</th><th>Anomaly</th></tr></thead>
+            <tbody id="usage-tbody">
+              <tr><td>Jun 3</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">MG</div>M. García</div></td><td style="color:#6b7280">A01621345</td><td><span class="machine-tag">Lathe 04</span></td><td>8:00</td><td>9:30</td><td>1h 30m</td><td style="color:#9ca3af">None</td></tr>
+              <tr><td>Jun 3</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">VR</div>V. Ramírez</div></td><td style="color:#6b7280">A01634521</td><td><span class="machine-tag">Lathe 01</span></td><td>9:30</td><td>11:00</td><td>1h 30m</td><td style="color:#9ca3af">None</td></tr>
+              <tr><td>Jun 3</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">AB</div>A. Barbeyto</div></td><td style="color:#6b7280">A01645906</td><td><span class="machine-tag">Lathe 04</span></td><td>11:00</td><td>12:30</td><td>1h 30m</td><td style="color:#d97706">⚠ Vibration at high speed</td></tr>
+              <tr><td>Jun 2</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">VO</div>V. Ortiz</div></td><td style="color:#6b7280">A01639858</td><td><span class="machine-tag">Lathe 02</span></td><td>10:00</td><td>11:30</td><td>1h 30m</td><td style="color:#9ca3af">None</td></tr>
+              <tr><td>Jun 2</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">EC</div>E. Chevet</div></td><td style="color:#6b7280">A01831959</td><td><span class="machine-tag">Lathe 04</span></td><td>12:00</td><td>13:30</td><td>1h 30m</td><td style="color:#9ca3af">None</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="btn-primary" onclick="openSessionModal()">▶ Start new session</button>
+      </div>
+
+      <!-- GUIDES -->
+      <div class="page" id="page-guides">
+        <div class="page-header">
+          <div class="page-title">📖 Operation guides</div>
+          <div class="page-sub">Step-by-step guides for the Nardini Mascote MS-205 and all lab lathes</div>
+        </div>
+        <div class="machine-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
+          <img src="images/lathe4-nardini.jpg" style="width:100%;height:200px;object-fit:cover;border-radius:12px;border:2px solid #003DA5" alt="Nardini Mascote MS-205">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <img src="images/lathe1-optimum.jpg" style="width:100%;height:95px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb" alt="Lathe 01">
+            <img src="images/lathe2-titanium.jpg" style="width:100%;height:95px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb" alt="Lathe 02">
+            <img src="images/lathe3-pincho.jpg" style="width:100%;height:95px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb" alt="Lathe 03">
+            <img src="images/lathe5-dmtg.jpg" style="width:100%;height:95px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb" alt="Lathe 05">
+          </div>
+        </div>
+        <div class="guides-grid">
+          <div class="guide-card"><div class="guide-icon">🔄</div><div class="guide-title">Cylindrical turning</div><div class="guide-sub">Setup, speed selection, depth of cut</div></div>
+          <div class="guide-card"><div class="guide-icon">⬜</div><div class="guide-title">Facing</div><div class="guide-sub">Flat end surfaces, tool positioning</div></div>
+          <div class="guide-card"><div class="guide-icon">🔩</div><div class="guide-title">Threading</div><div class="guide-sub">Gear box settings, leadscrew engagement</div></div>
+          <div class="guide-card"><div class="guide-icon">📐</div><div class="guide-title">Taper turning</div><div class="guide-sub">Top slide angle, compound rest setup</div></div>
+          <div class="guide-card"><div class="guide-icon">⭕</div><div class="guide-title">Tailstock use</div><div class="guide-sub">Center drilling, dead/live centers</div></div>
+          <div class="guide-card"><div class="guide-icon">🔧</div><div class="guide-title">Boring</div><div class="guide-sub">Internal hole enlargement, boring bar</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">✅ Before starting — checklist</div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Check headstock oil level through sight glass</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Inspect bed guides — clear of chips</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Verify all lubrication points are oiled</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Confirm chuck jaws are tightened</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Apron lever in neutral (center) position</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Eye protection on before turning on</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">✅ After finishing — checklist</div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Spindle lever to center (neutral) position</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Remove all chips with a brush — no air</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Wipe bed guides, apply light oil film</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Remove cutting tool from tool post</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Return carriage to rest position (right end)</span></div>
+            <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div><span>Log session in the platform</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORUM -->
+      <div class="page" id="page-forum">
+        <div class="page-header">
+          <div class="page-title">💬 Forum</div>
+          <div class="page-sub">Ask questions, share solutions, report minor issues in real time</div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:14px">Recent questions</div>
+          <div id="forum-list">
+            <div class="forum-item"><div class="forum-q">How do I set the correct RPM for a 40mm aluminum piece?</div><div class="forum-meta"><span>A. García · 2h ago</span><span class="machine-tag">Lathe 04</span><span class="badge badge-done">Answered</span></div><div class="forum-answer"><div class="forum-answer-author">Lab technician</div>For 40mm aluminum at roughing pass, use around 600–800 RPM. Formula: RPM = (Cutting speed × 1000) / (π × diameter). For aluminum Vc ≈ 80–120 m/min.</div></div>
+            <div class="forum-item"><div class="forum-q">Lathe 04 chuck feels a bit loose after long use — is that normal?</div><div class="forum-meta"><span>R. Morales · 5h ago</span><span class="machine-tag">Lathe 04</span><span class="badge badge-open">Open</span></div></div>
+            <div class="forum-item"><div class="forum-q">Threading lever won't engage at position C on Lathe 02</div><div class="forum-meta"><span>E. Chevet · yesterday</span><span class="machine-tag">Lathe 02</span><span class="badge badge-done">Answered</span></div><div class="forum-answer"><div class="forum-answer-author">Student — S. Gallegos</div>Same happened to me. Make sure the spindle is fully stopped before engaging. If still stuck, notify the lab tech — don't force it.</div></div>
+            <div class="forum-item"><div class="forum-q">What's the correct belt deflection to check before starting?</div><div class="forum-meta"><span>V. Ortiz · 2 days ago</span><span class="machine-tag">Lathe 04</span><span class="badge badge-done">Answered</span></div><div class="forum-answer"><div class="forum-answer-author">Lab technician</div>Per the Nardini manual: press at the midpoint of the belt with your fingers. It should deflect between 6 and 10mm. More than that → needs tension adjustment.</div></div>
+          </div>
+        </div>
+        <div class="post-area">
+          <div class="card-title" style="margin-bottom:12px">✏️ Post a question</div>
+          <textarea class="post-input" id="forum-input" placeholder="Describe your question or issue clearly. Include the machine number and what you were doing when it happened..."></textarea>
+          <div class="post-row">
+            <select class="modal-select" id="forum-machine" style="margin:0;max-width:200px"><option>Lathe 04 — Nardini</option><option>Lathe 01 — Optimum</option><option>Lathe 02 — Titanium</option><option>Lathe 03 — Pinacho</option><option>Lathe 05 — DMTG</option></select>
+            <button class="btn-primary" onclick="submitPost()">Post question</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CERTIFICATIONS -->
+      <div class="page" id="page-certs">
+        <div class="page-header">
+          <div class="page-title">🏅 Operator certifications</div>
+          <div class="page-sub">Semester Jan–Jun 2026 · 18 of 24 students certified</div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric"><div class="metric-label">Certified</div><div class="metric-val blue">18</div><div class="metric-sub">completed session</div></div>
+          <div class="metric"><div class="metric-label">Pending</div><div class="metric-val amber">6</div><div class="metric-sub">not yet certified</div></div>
+          <div class="metric"><div class="metric-label">Next session</div><div class="metric-val blue" style="font-size:15px;margin-top:4px">Jun 10</div><div class="metric-sub">2:00 pm · Lab A</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>ID</th><th>Certification date</th><th>Machines</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="mini-av">AB</div>A. Barbeyto</div></td><td style="color:#6b7280">A01645906</td><td>May 12, 2026</td><td><span class="machine-tag">All lathes</span></td><td><span class="badge badge-done">Certified</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">VO</div>V. Ortiz</div></td><td style="color:#6b7280">A01639858</td><td>May 12, 2026</td><td><span class="machine-tag">All lathes</span></td><td><span class="badge badge-done">Certified</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">SG</div>S. Gallegos</div></td><td style="color:#6b7280">A01642646</td><td>—</td><td>—</td><td><span class="badge badge-open">Pending</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">EC</div>E. Chevet</div></td><td style="color:#6b7280">A01831959</td><td>May 14, 2026</td><td><span class="machine-tag">All lathes</span></td><td><span class="badge badge-done">Certified</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">MG</div>M. García</div></td><td style="color:#6b7280">A01621345</td><td>May 12, 2026</td><td><span class="machine-tag">All lathes</span></td><td><span class="badge badge-done">Certified</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">LR</div>L. Rodríguez</div></td><td style="color:#6b7280">A01659012</td><td>—</td><td>—</td><td><span class="badge badge-open">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SESSION MODAL -->
+<div class="modal-overlay" id="session-modal">
+  <div class="modal">
+    <div class="modal-title">Start a session</div>
+    <div class="modal-sub">Select the machine you're about to use. This logs your session automatically.</div>
+    <label style="font-size:11px;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em">Machine</label>
+    <select class="modal-select" id="session-machine">
+      <option>Lathe 04 — Nardini Mascote MS-205</option>
+      <option>Lathe 01 — Optimum D 280</option>
+      <option>Lathe 02 — Titanium TY-1440</option>
+      <option>Lathe 03 — Pinacho</option>
+      <option>Lathe 05 — DMTG DL1660</option>
+    </select>
+    <label style="font-size:11px;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em">Any anomaly to report before starting?</label>
+    <select class="modal-select" id="session-anomaly">
+      <option>None — machine looks normal</option>
+      <option>Unusual noise from headstock</option>
+      <option>Vibration noticed</option>
+      <option>Oil level looks low</option>
+      <option>Chips from previous user not cleaned</option>
+      <option>Other — will describe in forum</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="startSession()">Start session</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USERS = {
+  'A01645906': { pass: 'torno2026', name: 'A. Barbeyto', initials: 'AB' },
+  'A01639858': { pass: 'torno2026', name: 'V. Ortiz', initials: 'VO' },
+  'A01642646': { pass: 'torno2026', name: 'S. Gallegos', initials: 'SG' },
+  'A01831959': { pass: 'torno2026', name: 'E. Chevet', initials: 'EC' },
+};
+
+let currentUser = null;
+
+function doLogin() {
+  const mat = document.getElementById('matricula-input').value.trim();
+  const pass = document.getElementById('password-input').value;
+  const err = document.getElementById('login-error');
+  const user = USERS[mat];
+  if (user && user.pass === pass) {
+    currentUser = { ...user, id: mat };
+    err.style.display = 'none';
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    document.getElementById('top-avatar').textContent = user.initials;
+    document.getElementById('top-name').textContent = user.name;
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+document.getElementById('password-input').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('matricula-input').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('password-input').focus(); });
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('matricula-input').value = '';
+  document.getElementById('password-input').value = '';
+  currentUser = null;
+}
+
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const navItem = document.querySelector('[data-page="' + id + '"]');
+  if (navItem) navItem.classList.add('active');
+}
+
+document.getElementById('mainNav').addEventListener('click', function(e) {
+  const item = e.target.closest('.nav-item');
+  if (item && item.dataset.page) switchPage(item.dataset.page);
+});
+
+function selectMachine(el, name) {
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('overview-machine-name').textContent = name;
+}
+
+function toggleCheck(el) {
+  const box = el.querySelector('.check-box');
+  const span = el.querySelector('span');
+  box.classList.toggle('checked');
+  span.style.textDecoration = box.classList.contains('checked') ? 'line-through' : 'none';
+  span.style.color = box.classList.contains('checked') ? '#9ca3af' : '';
+}
+
+function openSessionModal() {
+  document.getElementById('session-modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('session-modal').classList.remove('show');
+}
+
+function startSession() {
+  const machine = document.getElementById('session-machine').value;
+  const tag = machine.split('—')[0].trim();
+  const now = new Date();
+  const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  const dateStr = 'Jun ' + now.getDate();
+  const tbody = document.getElementById('usage-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${dateStr}</td><td><div style="display:flex;align-items:center;gap:7px"><div class="mini-av">${currentUser.initials}</div>${currentUser.name}</div></td><td style="color:#6b7280">${currentUser.id}</td><td><span class="machine-tag">${tag}</span></td><td>${timeStr}</td><td>—</td><td>Active</td><td style="color:#9ca3af">None</td>`;
+  tbody.insertBefore(tr, tbody.firstChild);
+  closeModal();
+  showToast('Session started — ' + machine.split('—')[0].trim());
+  switchPage('usage');
+}
+
+function submitFault() {
+  const machine = document.getElementById('fault-machine').value;
+  const component = document.getElementById('fault-component').value;
+  const desc = document.getElementById('fault-desc').value.trim();
+  if (!desc) { showToast('Please describe the fault first.'); return; }
+  const tag = machine.split('—')[0].trim();
+  const tbody = document.getElementById('fault-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>Jun ${new Date().getDate()}</td><td><span class="machine-tag">${tag}</span></td><td>${component}</td><td>${desc}</td><td><span class="badge badge-med">Medium</span></td><td><span class="s-open">Open</span></td><td>—</td>`;
+  tbody.insertBefore(tr, tbody.firstChild);
+  document.getElementById('fault-desc').value = '';
+  showToast('Fault logged — thank you for reporting it.');
+}
+
+function submitPost() {
+  const text = document.getElementById('forum-input').value.trim();
+  const machine = document.getElementById('forum-machine').value;
+  if (!text) { showToast('Please write your question first.'); return; }
+  const tag = machine.split('—')[0].trim();
+  const list = document.getElementById('forum-list');
+  const div = document.createElement('div');
+  div.className = 'forum-item';
+  div.innerHTML = `<div class="forum-q">${text}</div><div class="forum-meta"><span>${currentUser.name} · just now</span><span class="machine-tag">${tag}</span><span class="badge badge-open">Open</span></div>`;
+  list.insertBefore(div, list.firstChild);
+  document.getElementById('forum-input').value = '';
+  showToast('Question posted — the lab tech will respond soon.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+document.getElementById('session-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
